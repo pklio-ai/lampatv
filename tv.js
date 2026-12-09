@@ -5,6 +5,9 @@
 */
 ;(function () {
 'use strict';
+// Защита от повторной загрузки (например, плагин добавлен по двум разным URL)
+if (window.plugin_max_iptv_ready) return;
+window.plugin_max_iptv_ready = true;
 var plugin = {
     component: 'max_iptv',
     icon: "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"244\" height=\"260\" viewBox=\"0 0 244 260\" fill=\"currentColor\"><g transform=\"translate(0.000000,260.000000) scale(0.100000,-0.100000)\" fill=\"currentColor\" stroke=\"none\"><path d=\"M432 2570 c-162 -17 -301 -130 -347 -281 -39 -132 -39 -942 0 -1079 21 -72 72 -146 132 -191 93 -70 150 -89 302 -98 l103 -6 -82 -100 c-93 -114 -102 -128 -94 -149 8 -21 38 -28 104 -24 l54 3 111 132 110 132 401 0 400 1 75 -87 c40 -49 94 -109 118 -135 l44 -48 66 0 c67 0 91 10 91 38 0 7 -38 62 -85 122 -47 60 -85 111 -85 114 0 3 35 6 78 6 150 0 268 45 357 134 62 62 93 124 106 208 15 104 22 668 11 846 -10 151 -13 169 -42 230 -61 131 -187 216 -346 232 -105 11 -1476 11 -1582 0z m1370 -141 c230 -12 255 -16 322 -60 62 -41 94 -91 107 -165 27 -163 19 -829 -12 -946 -15 -59 -67 -120 -130 -151 -55 -28 -61 -28 -305 -37 -574 -21 -1321 -5 -1400 29 -49 22 -111 84 -131 130 -22 51 -33 227 -33 526 0 296 12 481 35 525 24 46 100 106 157 123 105 32 970 48 1390 26z\"/><path d=\"M569 2231 l-24 -19 -3 -476 c-3 -525 -3 -519 59 -551 78 -41 1179 -42 1256 -2 66 35 63 13 63 540 l0 478 -25 24 c-23 24 -30 25 -142 25 -99 0 -123 -3 -148 -19 -16 -10 -100 -93 -185 -184 -85 -91 -166 -169 -179 -173 -22 -6 -44 13 -210 185 l-186 191 -126 0 c-110 0 -130 -3 -150 -19z m323 -308 c62 -65 153 -159 202 -210 99 -103 126 -116 180 -86 18 10 118 107 222 216 194 202 220 221 244 178 14 -27 14 -615 0 -642 -10 -18 -27 -19 -505 -19 -435 0 -495 2 -509 16 -14 13 -16 56 -16 320 0 191 4 313 10 325 23 41 54 23 172 -98z m185 -679 c12 -19 11 -24 -6 -45 -16 -21 -22 -22 -45 -11 -17 8 -26 19 -26 35 0 48 50 62 77 21z m181 14 c39 -39 -17 -100 -58 -63 -24 22 -25 33 -3 57 19 21 44 23 61 6z m200 0 c39 -39 -17 -100 -58 -63 -25 22 -26 51 -2 64 23 14 45 14 60 -1z\"/><path d=\"M198 250 l-3 -230 50 0 50 0 -2 157 c-1 87 1 152 4 145 3 -8 29 -77 58 -155 l53 -142 43 0 44 0 63 160 63 160 -6 -162 -6 -163 50 0 51 0 0 230 0 231 -67 -3 -67 -3 -34 -90 c-19 -49 -45 -120 -60 -158 -14 -37 -28 -64 -31 -61 -3 3 -31 74 -61 157 l-55 152 -67 3 -67 3 -3 -231z\"/><path d=\"M1470 440 l0 -40 80 0 81 0 -3 -190 -3 -190 48 0 47 0 0 190 0 190 75 0 75 0 0 40 0 40 -200 0 -200 0 0 -40z\"/><path d=\"M1892 468 c3 -7 40 -111 83 -231 l78 -217 57 0 57 0 43 118 c105 294 120 335 120 338 0 2 -22 4 -49 4 l-50 0 -19 -52 c-11 -29 -37 -108 -58 -175 -22 -68 -41 -123 -44 -123 -3 0 -32 79 -63 175 l-58 175 -51 0 c-36 0 -49 -4 -46 -12z\"/><path d=\"M850 344 c-32 -14 -69 -49 -70 -66 0 -4 17 -12 37 -17 30 -9 40 -8 55 6 28 25 87 22 109 -6 34 -41 26 -48 -65 -53 -92 -5 -130 -21 -147 -65 -12 -32 3 -83 32 -108 30 -28 115 -31 162 -7 29 16 37 17 37 6 0 -10 13 -14 45 -14 l45 0 0 115 c0 144 -12 178 -72 205 -51 23 -120 25 -168 4z m143 -191 c11 -19 -16 -55 -50 -69 -43 -18 -83 -6 -83 25 0 27 19 39 70 44 25 2 48 4 52 5 4 1 9 -1 11 -5z\"/><path d=\"M1156 313 c15 -21 43 -58 61 -82 l33 -44 -27 -36 c-15 -20 -42 -56 -60 -80 -18 -24 -33 -47 -33 -50 0 -3 24 -5 53 -3 50 3 55 6 82 48 17 24 33 44 36 44 3 0 20 -20 38 -44 31 -42 37 -44 87 -48 30 -1 54 -1 54 1 0 2 -24 36 -53 75 -29 39 -56 76 -60 82 -3 6 21 46 53 90 l59 79 -50 3 c-43 3 -53 0 -68 -20 -10 -13 -27 -34 -38 -47 l-20 -24 -33 47 c-33 45 -34 46 -88 46 l-54 0 28 -37z\"/></g></svg>",
@@ -16,8 +19,6 @@ var curListId = -1;
 var defaultGroup = 'Other';
 var catalog = {};
 var listCfg = {};
-var EPG = {};
-var epgInterval;
 var UID = '';
 
 var chNumber = '';
@@ -87,6 +88,12 @@ function channelSwitch(dig, isChNum) {
     if (!isPluginPlaylist(playlist)) return false;
     if (!$('body>.js-ch-' + plugin.component).length) $('body').append(chPanel).append(chHelper);
     var cnt = playlist.length;
+    if (isChNum) {
+	// Переключение стрелками/PgUp/PgDn сбрасывает начатый ввод цифр (иначе "1"+5 -> 15)
+	if (!!chTimeout) clearTimeout(chTimeout);
+	chTimeout = null;
+	chNumber = '';
+    }
     var prevChNumber = chNumber;
     chNumber += dig;
     var number = parseInt(chNumber);
@@ -238,7 +245,7 @@ function prepareUrl(url, epg) {
 	else if (m[6] in r) val = typeof r[m[6]] === "function" ? r[m[6]]() : r[m[6]];
 	else if (!!m[2] && typeof utils[m[2]] === "function") val = utils[m[2]](m[6]);
 	else if (m[6] in utils) val = typeof utils[m[6]] === "function" ? utils[m[6]]() : utils[m[6]];
-	else val = m[1];
+	else val = m[1] || ''; // неизвестный плейсхолдер: не подставляем строку "undefined"
 	url = url.replace(m[0], encodeURIComponent(val));
     }
     return url;
@@ -357,6 +364,11 @@ function keydown(e) {
 	}
     }
 }
+// Подписываемся на пульт один раз. Чужие обработчики Keypad не трогаем
+// (раньше здесь вызывался Lampa.Keypad.listener.destroy(), удалявший подписки всех плагинов).
+// keydown сам проверяет, что открыт плейлист именно этого плагина.
+Lampa.Keypad.listener.remove('keydown', keydown);
+Lampa.Keypad.listener.follow('keydown', keydown);
 
 function bulkWrapper(func, bulk) {
     var bulkCnt = 1, timeout = 1, queueEndCallback, queueStepCallback, emptyFn = function(){};
@@ -405,11 +417,27 @@ function bulkWrapper(func, bulk) {
     }
 }
 
+// sessionStorage может быть недоступен или переполнен (QuotaExceededError) - ошибки не должны ломать работу
+function sessGet(key) {
+    try {
+	var val = window.sessionStorage.getItem(key);
+	return val ? JSON.parse(val) : null;
+    } catch (e) {
+	return null;
+    }
+}
+function sessSet(key, val) {
+    try {
+	window.sessionStorage.setItem(key, JSON.stringify(val));
+    } catch (e) {
+	console.log(plugin.name, 'sessionStorage error:', e && e.name);
+    }
+}
 function getEpgSessCache(epgId, t) {
     var key = ['epg', epgId].join('\t');
-    var epg = sessionStorage.getItem(key);
+    var epg = sessGet(key);
+    if (epg && !epg.length) epg = null;
     if (epg) {
-	epg = JSON.parse(epg);
 	if (t) {
 	    if (epg.length
 		&& (
@@ -423,29 +451,30 @@ function getEpgSessCache(epgId, t) {
     return epg;
 }
 function setEpgSessCache(epgId, epg) {
+    // Пустую программу не кэшируем, чтобы после сбоя сети повторить запрос
+    if (!epg || !epg.length) return;
     var key = ['epg', epgId].join('\t');
-    sessionStorage.setItem(key, JSON.stringify(epg));
+    sessSet(key, epg);
 }
 function networkSilentSessCache(url, success, fail, param) {
     var context = this;
     var key = ['cache', url, param ? utils.hash36(JSON.stringify(param)) : ''].join('\t');
-    var data = sessionStorage.getItem(key);
-    if (data) {
-	data = JSON.parse(data);
-	if (data[0]) typeof success === 'function' && success.apply(context, [data[1]]);
-	else typeof fail === 'function' && fail.apply(context, [data[1]]);
+    var data = sessGet(key);
+    // Кэшируются только успешные непустые ответы (старые записи об ошибках игнорируем)
+    if (data && data[0] && data[1] && data[1].length !== 0) {
+	typeof success === 'function' && success.apply(context, [data[1]]);
     } else {
 	var network = new Lampa.Reguest();
 	network.silent(
 	    url,
 	    function (data) {
-		sessionStorage.setItem(key, JSON.stringify([true, data]));
+		if (data && data.length !== 0) sessSet(key, [true, data]);
 		typeof success === 'function' && success.apply(context, [data]);
 	    },
 	    function (data) {
-		sessionStorage.setItem(key, JSON.stringify([false, data]));
 		typeof fail === 'function' && fail.apply(context, [data]);
 	    },
+	    false,
 	    param
 	);
     }
@@ -461,7 +490,10 @@ function pluginPage(object) {
 	listCfg = {};
 	curListId = object.id;
     }
-    EPG = {};
+    // EPG и таймер - свои у каждого экземпляра страницы (раньше были общими на модуль,
+    // и destroy() старой страницы останавливал таймер новой)
+    var EPG = {};
+    var epgInterval = null;
     var epgIdCurrent = '';
     var favorite = getStorage('favorite' + object.id, '[]');
     var network = new Lampa.Reguest();
@@ -477,17 +509,27 @@ function pluginPage(object) {
     body.toggleClass('contain_icons', getSettings('contain_icons'));
     var info;
     var last;
-    if (epgInterval) clearInterval(epgInterval);
-    epgInterval = setInterval(function() {
-	for (var epgId in EPG) {
-	    epgRender(epgId);
-	}
-    }, 1000);
+    var epgTimerStop = function () {
+	if (epgInterval) clearInterval(epgInterval);
+	epgInterval = null;
+    };
+    var epgTimerStart = function () {
+	epgTimerStop();
+	epgInterval = setInterval(function() {
+	    for (var epgId in EPG) {
+		epgRender(epgId);
+	    }
+	}, 1000);
+    };
+    epgTimerStart();
     this.create = function () {
 	var _this = this;
 	this.activity.loader(true);
-	var emptyResult = function () {
-	    var empty = new Lampa.Empty();
+	var emptyResult = function (title, descr) {
+	    var params = {};
+	    if (title) params.title = title;
+	    if (descr) params.descr = descr;
+	    var empty = new Lampa.Empty(params);
 	    html.append(empty.render());
 	    _this.start = empty.start;
 	    _this.activity.loader(false);
@@ -503,7 +545,8 @@ function pluginPage(object) {
 		    : catalog[object.currentGroup]['channels']
 	    );
 	} else if(!lists[object.id] || !object.url) {
-	    emptyResult();
+	    // Плейлист не задан (поле URL очищено) или задан не http(s)-адрес
+	    emptyResult(langGet('no_playlist_title'), langGet('no_playlist_descr'));
 	    return;
 	} else {
 	    var load = 2, chIDs = {}, data;
@@ -593,10 +636,12 @@ function pluginPage(object) {
 		}
 	    );
 	    var parseList = function () {
+		// Снимаем UTF-8 BOM и ведущие пробелы/пустые строки перед #EXTM3U
+		if (typeof data == 'string') data = data.replace(/^\uFEFF/, '').replace(/^\s+/, '');
 		if (typeof data != 'string'
 		    || data.substr(0, 7).toUpperCase() !== "#EXTM3U"
 		) {
-		    emptyResult();
+		    emptyResult(langGet('playlist_error_title'), langGet('playlist_error_format'));
 		    return;
 		}
 		catalog = {
@@ -667,7 +712,9 @@ function pluginPage(object) {
 				key: channel.Group
 			    });
 			}
-			channel['epgId'] = epgIdByName(channel['Title'], true);
+			// Сначала пробуем tvg-name из плейлиста, затем название канала
+			channel['epgId'] = (channel['tvg-name'] ? epgIdByName(channel['tvg-name'], true) : 0)
+			    || epgIdByName(channel['Title'], true);
 			channel['Title'] = channel['Title'].replace('ⓢ', '').replace('ⓖ', '').replace(/\s+/g, ' ').trim();
 			if (!channel['tvg-logo'] && channel['epgId']) {
 			    channel['tvg-logo'] = Lampa.Utils.protocol() + 'epg.it999.ru/img2/' + channel['epgId'] + '.png'
@@ -714,12 +761,20 @@ function pluginPage(object) {
 		listUrl,
 		compileList,
 		function () {
+		    var loadError = function () {
+			emptyResult(langGet('playlist_error_title'), langGet('playlist_error_load'));
+		    };
+		    // Прокси получает полный URL плейлиста, поэтому его можно отключить в настройках
+		    if (!getSettings('cors_proxy')) {
+			loadError();
+			return;
+		    }
 		    // Возможно ошибка из-за CORS пробуем silent запрос через CORS прокси
 		    network.silent(
 			Lampa.Utils.protocol() + 'epg.rootu.top/cors.php?url=' + encodeURIComponent(listUrl)
 			    + '&uid=' + utils.uid() + '&sig=' + generateSigForString(listUrl),
 			compileList,
-			emptyResult,
+			loadError,
 			false,
 			{dataType: 'text'}
 		    );
@@ -856,16 +911,17 @@ function pluginPage(object) {
 	if (epg.length < 3) epgUpdateData(epgId);
     }
     this.append = function (data) {
-	var catEpg = [];
 	var chIndex = 0;
 	var _this2 = this;
 	var lazyLoadImg = ('loading' in HTMLImageElement.prototype);
 	var bulkFn = bulkWrapper(function (channel) {
 	    var chI = chIndex++;
 	    var card = Lampa.Template.get('card', {
-		title: channel.Title,
+		title: '',
 		release_year: ''
 	    });
+	    // Название из плейлиста - недоверенные данные: вставляем как текст, а не HTML
+	    card.find('.card__title').text(channel.Title);
 	    card.addClass('card--collection');
 	    var img = card.find('.card__img')[0];
 	    if (lazyLoadImg) img.loading = (chI < 18 ? 'eager' : 'lazy');
@@ -879,7 +935,7 @@ function pluginPage(object) {
 		    ? name.split(/\s+/).map(function(v) {return v.match(/^(\+?\d+|[UF]?HD|4K)$/i) ? v : v.substring(0,1).toUpperCase()}).join('').substring(0,6)
 		    : name.replace(/\s+/g, '')
 		;
-		fl = fl.replace(/([UF]?HD|4k|\+\d+)$/i, '<sup>$1</sup>');
+		fl = encoder.text(fl).html().replace(/([UF]?HD|4k|\+\d+)$/i, '<sup>$1</sup>');
 		var hex = (Lampa.Utils.hash(channel.Title) * 1).toString(16);
 		while (hex.length < 6) hex+=hex;
 		hex = hex.substring(0,6);
@@ -913,7 +969,6 @@ function pluginPage(object) {
 	    card.on('hover:focus hover:hover touchstart', function (event) {
 		if (event.type && event.type !== 'touchstart' && event.type !== 'hover:hover') scroll.update(card, !true);
 		last = card[0];
-		console.log(plugin.name, event.type);
 		// info.find('.info__title-original').text(channel['Group']);
 		info.find('.info__title').text(channel.Title);
 		var ec = $('#' + plugin.component + '_epg');
@@ -955,7 +1010,8 @@ function pluginPage(object) {
 		    });
 		});
 		video['playlist'] = playlistForExtrnalPlayer;
-		Lampa.Keypad.listener.destroy()
+		// Переподписываемся на пульт: другой плагин мог вызвать Keypad.listener.destroy()
+		Lampa.Keypad.listener.remove('keydown', keydown);
 		Lampa.Keypad.listener.follow('keydown', keydown);
 		Lampa.Player.runas && Lampa.Player.runas(Lampa.Storage.field('player_iptv'));
 		Lampa.Player.play(video);
@@ -1220,11 +1276,7 @@ function pluginPage(object) {
 	});
 	data.forEach(function (channel) {
 	    bulkFn(channel);
-	    if (!!channel['epgId'] && catEpg.indexOf(channel['epgId']) === -1) catEpg.push(channel['epgId']);
 	});
-	var catEpgString = catEpg.sort(function(a,b){return a-b}).join('-');
-	var catEpgHash = utils.hash36(catEpgString);
-	// console.log('Epg', catEpgHash, catEpgString, data);
     };
     this.build = function (data) {
 	var _this2 = this;
@@ -1284,6 +1336,7 @@ function pluginPage(object) {
     this.start = function () {
 	if (Lampa.Activity.active().activity !== this.activity) return; //обязательно, иначе наблюдается баг, активность создается но не стартует, в то время как компонент загружается и стартует самого себя.
 	var _this = this;
+	if (!epgInterval) epgTimerStart();
 	Lampa.Controller.add('content', {
 	    toggle: function toggle() {
 		Lampa.Controller.collectionSet(scroll.render());
@@ -1321,9 +1374,11 @@ function pluginPage(object) {
     };
     this.pause = function () {
 	Lampa.Player.runas && Lampa.Player.runas('');
+	epgTimerStop();
     };
     this.stop = function () {
 	Lampa.Player.runas && Lampa.Player.runas('');
+	epgTimerStop();
     };
     this.render = function () {
 	return html;
@@ -1333,7 +1388,7 @@ function pluginPage(object) {
 	network.clear();
 	scroll.destroy();
 	if (info) info.remove();
-	if (epgInterval) clearInterval(epgInterval);
+	epgTimerStop();
 	html.remove();
 	body.remove();
 	favorite = null;
@@ -1381,6 +1436,69 @@ langAdd('default_playlist_cat',
         zh: 'Эфирные'
     }
 );
+langAdd('settings_list_url_placeholder', {
+    ru: 'Не задан (плейлист отключён)',
+    uk: 'Не задано (плейлист вимкнено)',
+    be: 'Не зададзены (плэйліст адключаны)',
+    en: 'Not set (playlist disabled)',
+    zh: '未设置（播放列表已禁用）'
+});
+langAdd('no_playlist_title', {
+    ru: 'Плейлист не задан',
+    uk: 'Плейлист не задано',
+    be: 'Плэйліст не зададзены',
+    en: 'No playlist set',
+    zh: '未设置播放列表'
+});
+langAdd('no_playlist_descr', {
+    ru: 'Укажите ссылку на свой плейлист (.m3u / .m3u8): Настройки → MaxTV → URL-адрес',
+    uk: 'Вкажіть посилання на свій плейлист (.m3u / .m3u8): Налаштування → MaxTV → URL-адреса',
+    be: 'Пазначце спасылку на свой плэйліст (.m3u / .m3u8): Налады → MaxTV → URL-адрас',
+    en: 'Set a link to your playlist (.m3u / .m3u8): Settings → MaxTV → URL',
+    zh: '请设置您的播放列表链接（.m3u / .m3u8）：设置 → MaxTV → 网址'
+});
+langAdd('url_invalid', {
+    ru: 'Ссылка на плейлист должна начинаться с http:// или https://',
+    uk: 'Посилання на плейлист має починатися з http:// або https://',
+    be: 'Спасылка на плэйліст павінна пачынацца з http:// або https://',
+    en: 'Playlist link must start with http:// or https://',
+    zh: '播放列表链接必须以 http:// 或 https:// 开头'
+});
+langAdd('playlist_error_title', {
+    ru: 'Не удалось открыть плейлист',
+    uk: 'Не вдалося відкрити плейлист',
+    be: 'Не атрымалася адкрыць плэйліст',
+    en: 'Could not open the playlist',
+    zh: '无法打开播放列表'
+});
+langAdd('playlist_error_format', {
+    ru: 'Файл по ссылке не похож на плейлист M3U (нет заголовка #EXTM3U). Проверьте URL в настройках MaxTV.',
+    uk: 'Файл за посиланням не схожий на плейлист M3U (немає заголовка #EXTM3U). Перевірте URL у налаштуваннях MaxTV.',
+    be: 'Файл па спасылцы не падобны на плэйліст M3U (няма загалоўка #EXTM3U). Праверце URL у наладах MaxTV.',
+    en: 'The file is not an M3U playlist (no #EXTM3U header). Check the URL in MaxTV settings.',
+    zh: '该文件不是 M3U 播放列表（缺少 #EXTM3U 标头）。请检查 MaxTV 设置中的网址。'
+});
+langAdd('playlist_error_load', {
+    ru: 'Плейлист не загрузился. Проверьте URL в настройках MaxTV или включите «CORS-прокси epg.rootu.top».',
+    uk: 'Плейлист не завантажився. Перевірте URL у налаштуваннях MaxTV або увімкніть «CORS-проксі epg.rootu.top».',
+    be: 'Плэйліст не загрузіўся. Праверце URL у наладах MaxTV або ўключыце «CORS-проксі epg.rootu.top».',
+    en: 'The playlist failed to load. Check the URL in MaxTV settings or enable "CORS proxy epg.rootu.top".',
+    zh: '播放列表加载失败。请检查 MaxTV 设置中的网址，或启用“CORS 代理 epg.rootu.top”。'
+});
+langAdd('cors_proxy', {
+    ru: 'Использовать CORS-прокси epg.rootu.top',
+    uk: 'Використовувати CORS-проксі epg.rootu.top',
+    be: 'Выкарыстоўваць CORS-проксі epg.rootu.top',
+    en: 'Use CORS proxy epg.rootu.top',
+    zh: '使用 CORS 代理 epg.rootu.top'
+});
+langAdd('cors_proxy_desc', {
+    ru: 'Если плейлист не загружается напрямую, он будет запрошен через сторонний сервер epg.rootu.top. Сервер получит полную ссылку на плейлист (в ней может быть ваш токен).',
+    uk: 'Якщо плейлист не завантажується напряму, його буде запитано через сторонній сервер epg.rootu.top. Сервер отримає повне посилання на плейлист (у ньому може бути ваш токен).',
+    be: 'Калі плэйліст не загружаецца напрамую, ён будзе запытаны праз іншы сервер epg.rootu.top. Сервер атрымае поўную спасылку на плэйліст (у ёй можа быць ваш токен).',
+    en: 'If the playlist cannot be loaded directly, it is requested via the third-party server epg.rootu.top. The server receives the full playlist link (it may contain your token).',
+    zh: '如果无法直接加载播放列表，将通过第三方服务器 epg.rootu.top 请求。该服务器会收到完整的播放列表链接（其中可能包含您的令牌）。'
+});
 langAdd('settings_playlist_num_group',
     {
 	ru: 'Плейлист ',
@@ -1419,19 +1537,19 @@ langAdd('settings_list_url',
 );
 langAdd('settings_list_url_desc0',
     {
-	ru: 'По умолчанию используется плейлист из проекта. Вы можете заменить его на свой.',
-	uk: 'За замовчуванням використовується плейлист із проекту <i>https://github.com/Free-TV/IPTV</i><br>Ви можете замінити його на свій.',
-	be: 'Па змаўчанні выкарыстоўваецца плэйліст з праекта <i>https://github.com/Free-TV/IPTV</i><br> Вы можаце замяніць яго на свой.',
-	en: 'The default playlist is from the project <i>https://github.com/Free-TV/IPTV</i><br>You can replace it with your own.',
-	zh: '默认播放列表来自项目 <i>https://github.com/Free-TV/IPTV</i><br>您可以将其替换为您自己的。'
+	ru: 'По умолчанию используется общий плейлист <i>gitlab.com/iptv135435/iptvshared</i>. Вы можете заменить его на свой. Оставьте поле пустым, чтобы отключить плейлист.',
+	uk: 'За замовчуванням використовується спільний плейлист <i>gitlab.com/iptv135435/iptvshared</i>. Ви можете замінити його на свій. Залиште поле порожнім, щоб вимкнути плейлист.',
+	be: 'Па змаўчанні выкарыстоўваецца агульны плэйліст <i>gitlab.com/iptv135435/iptvshared</i>. Вы можаце замяніць яго на свой. Пакіньце поле пустым, каб адключыць плэйліст.',
+	en: 'The default is the shared playlist <i>gitlab.com/iptv135435/iptvshared</i>. You can replace it with your own. Leave the field empty to disable the playlist.',
+	zh: '默认使用公共播放列表 <i>gitlab.com/iptv135435/iptvshared</i>。您可以将其替换为您自己的。将此字段留空即可禁用播放列表。'
     }
 );
 langAdd('settings_list_url_desc1',
     {
 	ru: 'Вы можете добавить еще один плейлист здесь. Ссылки на плейлисты обычно заканчиваются на <i>.m3u</i> или <i>.m3u8</i>',
-	uk: 'Ви можете додати ще один плейлист суду. Посилання на плейлисти зазвичай закінчуються на <i>.m3u</i> або <i>.m3u8</i>',
-	be: 'Вы можаце дадаць яшчэ адзін плэйліст суда. Спасылкі на плэйлісты звычайна заканчваюцца на <i>.m3u</i> або <i>.m3u8</i>',
-	en: 'You can add another trial playlist. Playlist links usually end with <i>.m3u</i> or <i>.m3u8</i>',
+	uk: 'Ви можете додати ще один плейлист сюди. Посилання на плейлисти зазвичай закінчуються на <i>.m3u</i> або <i>.m3u8</i>',
+	be: 'Вы можаце дадаць яшчэ адзін плэйліст сюды. Спасылкі на плэйлісты звычайна заканчваюцца на <i>.m3u</i> або <i>.m3u8</i>',
+	en: 'You can add another playlist here. Playlist links usually end with <i>.m3u</i> or <i>.m3u8</i>',
 	zh: '您可以添加另一个播放列表。 播放列表链接通常以 <i>.m3u</i> 或 <i>.m3u8</i> 结尾'
     }
 );
@@ -1619,9 +1737,7 @@ function addSettings(type, param) {
 }
 
 function configurePlaylist(i) {
-    // Если это не первый плейлист, пропускаем его
-    if (i > 0) return i + 1;
-    
+    // Поддерживается один плейлист (i = 0)
     addSettings('title', {title: langGet('settings_playlist_num_group') + (i+1)});
     var defName = 'MaxTV';
     var activity = {
@@ -1646,13 +1762,23 @@ function configurePlaylist(i) {
             activity.title = title;
         }
     });
+    // URL плейлиста. Раньше у поля был default = плейлист по умолчанию, из-за чего очищенное
+    // поле после перезапуска снова подставляло gitlab-плейлист. Теперь default пустой,
+    // а плейлист по умолчанию один раз записывается в Storage, если пользователь ещё ничего
+    // не сохранял. Пустое значение = плейлист отключён. Сохранённые URL пользователей не меняются.
+    var urlKey = 'list_url_' + i;
+    if (!getStorage(urlKey + '_init', false)) {
+        if (!getStorage(urlKey, '')) setStorage(urlKey, langGet('default_playlist'), true);
+        setStorage(urlKey + '_init', true, true);
+    }
     addSettings('input', {
         title: langGet('settings_list_url'),
-        name: 'list_url_' + i,
-        default: langGet('default_playlist'),
-        placeholder: 'https://gitlab.com/iptv135435/iptvshared/raw/main/IPTV_SHARED.m3u',
+        name: urlKey,
+        default: '',
+        placeholder: langGet('settings_list_url_placeholder'),
         description: langGet('settings_list_url_desc0'),
         onChange: function (url) {
+            url = typeof url === 'string' ? url.trim() : '';
             if (url === activity.url) return;
             if (activity.id === curListId) {
                 catalog = {};
@@ -1660,16 +1786,18 @@ function configurePlaylist(i) {
             }
             if (/^https?:\/\/./i.test(url)) {
                 activity.url = url;
-                $('.js-' + plugin.component + '-menu' + i).show();
             } else {
                 activity.url = '';
-                $('.js-' + plugin.component + '-menu' + i).hide();
+                if (Lampa.Noty && Lampa.Noty.show) {
+                    Lampa.Noty.show(langGet(url ? 'url_invalid' : 'no_playlist_title'));
+                }
             }
         }
     });
 
     var name = getSettings('list_name_' + i);
-    var url = getSettings('list_url_' + i);
+    var url = getSettings(urlKey);
+    url = typeof url === 'string' ? url.trim() : '';
     var title = (name || defName);
     activity.title = title;
     var menuEl = $('<li class="menu__item selector js-' + plugin.component + '-menu' + i + '">'
@@ -1678,7 +1806,6 @@ function configurePlaylist(i) {
                         + encoder.text(title).html()
                     + '</div>'
                 + '</li>')
-        .hide()
         .on('hover:enter', function(){
             if (Lampa.Activity.active().component === plugin.component) {
                 Lampa.Activity.replace(Lampa.Arrays.clone(activity));
@@ -1686,12 +1813,11 @@ function configurePlaylist(i) {
                 Lampa.Activity.push(Lampa.Arrays.clone(activity));
             }
         });
+    // Пункт меню показываем всегда: если плейлист не задан, страница объяснит, как его указать
     if (/^https?:\/\/./i.test(url)) {
         activity.url = url;
-        menuEl.show();
     }
     lists.push({activity: activity, menuEl: menuEl, groups: []});
-    return !activity.url ? i + 1 : i;
 }
 
 Lampa.Component.add(plugin.component, pluginPage);
@@ -1705,7 +1831,7 @@ addSettings(
 	name: 'square_icons',
 	default: false,
 	onChange: function(v){
-	    $('.my_iptv2.category-full').toggleClass('square_icons', v === 'true');
+	    $('.' + plugin.component + '.category-full').toggleClass('square_icons', v === 'true');
 	}
     }
 );
@@ -1717,11 +1843,20 @@ addSettings(
 	name: 'contain_icons',
 	default: true,
 	onChange: function(v){
-	    $('.my_iptv2.category-full').toggleClass('contain_icons', v === 'true');
+	    $('.' + plugin.component + '.category-full').toggleClass('contain_icons', v === 'true');
 	}
     }
 );
-for (var i=0; i <= lists.length; i++) i = configurePlaylist(i);
+addSettings(
+    'trigger',
+    {
+	title: langGet('cors_proxy'),
+	description: langGet('cors_proxy_desc'),
+	name: 'cors_proxy',
+	default: true
+    }
+);
+configurePlaylist(0);
 UID = getStorage('uid', '');
 if (!UID) {
     UID = Lampa.Utils.uid(10).toUpperCase().replace(/(.{4})/g, '$1-');
@@ -1733,16 +1868,7 @@ if (!UID) {
 addSettings('title', {title: langGet('uid')});
 addSettings('static', {title: UID, description: langGet('unique_id')});
 //~ Готовим настройки
-Lampa.Settings.listener.follow('open', function (e) { 
- if (e.name == 'main') {
-   setTimeout(function() {
-     $('div[data-component="my_iptv2"]').remove();
-   }, 0)
- }
-});
 function pluginStart() {
-    if (!!window['plugin_' + plugin.component + '_ready']) return;
-    window['plugin_' + plugin.component + '_ready'] = true;
     var menu = $('.menu .menu__list').eq(0);
     for (var i=0; i < lists.length; i++) menu.append(lists[i].menuEl);
 }
