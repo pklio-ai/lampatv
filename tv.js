@@ -18,10 +18,16 @@ var plugin = {
 // url - адрес по умолчанию (записывается в настройки один раз), name - название по умолчанию.
 // Слот с пустым url - для своего плейлиста: пункт меню скрыт, пока URL не указан в настройках.
 var PLAYLISTS = [
-    {url: 'https://cdn.jsdelivr.net/gh/pklio-ai/lampatv/kino18-dubl.m3u', name: 'Кино 18+'},
-    {url: 'https://cdn.jsdelivr.net/gh/pklio-ai/lampatv/adult2.m3u8', name: 'Pablo TV 18+ #1'},
-    {url: 'https://cdn.jsdelivr.net/gh/pklio-ai/lampatv/adult18.m3u8', name: 'Pablo TV 18+ #2'},
-    {url: 'https://cdn.jsdelivr.net/gh/pklio-ai/lampatv/adult.m3u', name: 'Pablo TV 18+ #3'},
+    // Все плейлисты 18+ объединены в один раздел (adult-all.m3u), внутри - категории:
+    // Кино, Channel 1, Channel 2, Channel 3. Слоты 1-3 освобождены под свои плейлисты.
+    {url: 'https://cdn.jsdelivr.net/gh/pklio-ai/lampatv/adult-all.m3u', name: '18+',
+        oldUrls: ['https://cdn.jsdelivr.net/gh/pklio-ai/lampatv/kino18-dubl.m3u'], oldNames: ['Кино 18+']},
+    {url: '', name: 'Свой плейлист 2',
+        oldUrls: ['https://cdn.jsdelivr.net/gh/pklio-ai/lampatv/adult2.m3u8'], oldNames: ['Pablo TV 18+ #1']},
+    {url: '', name: 'Свой плейлист 3',
+        oldUrls: ['https://cdn.jsdelivr.net/gh/pklio-ai/lampatv/adult18.m3u8'], oldNames: ['Pablo TV 18+ #2']},
+    {url: '', name: 'Свой плейлист 4',
+        oldUrls: ['https://cdn.jsdelivr.net/gh/pklio-ai/lampatv/adult.m3u'], oldNames: ['Pablo TV 18+ #3']},
     {url: '', name: 'Свой плейлист'},
     // Новые разделы добавляются только в конец: номер слота - это ключ настроек и избранного
     {url: 'https://cdn.jsdelivr.net/gh/pklio-ai/lampatv/tv-russia.m3u', name: 'ТВ каналы'}
@@ -1797,7 +1803,9 @@ function configurePlaylist(i) {
     // Название: старые сохранённые названия раздела 0 (MaxTV, Pablo TV) меняем на новое
     var nameKey = 'list_name_' + i;
     var savedName = getStorage(nameKey, '');
-    if (savedName === 'MaxTV' || (i === 0 && savedName === 'Pablo TV')) setStorage(nameKey, defName, true);
+    if (savedName === 'MaxTV' || (i === 0 && savedName === 'Pablo TV')
+        || (preset.oldNames && preset.oldNames.indexOf(savedName) !== -1)
+    ) setStorage(nameKey, defName, true);
     addSettings('input', {
         title: langGet('settings_list_name'),
         name: nameKey,
@@ -1820,6 +1828,11 @@ function configurePlaylist(i) {
     if (preset.url && typeof savedUrl === 'string'
         && (savedUrl.trim() === LEGACY_PLAYLIST_URL || savedUrl.trim() === langGet('default_playlist'))
     ) {
+        setStorage(urlKey, preset.url, true);
+    }
+    // Старый адрес раздела по умолчанию (до объединения 18+) меняем на новый; для освобождённых
+    // слотов новый адрес пустой - раздел скрывается. Свои URL пользователя не трогаем.
+    if (preset.oldUrls && typeof savedUrl === 'string' && preset.oldUrls.indexOf(savedUrl.trim()) !== -1) {
         setStorage(urlKey, preset.url, true);
     }
     if (!getStorage(urlKey + '_init', false)) {
