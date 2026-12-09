@@ -90,9 +90,15 @@ var chHelpEl = chHelper.find('.tv-helper');
 var chNumEl = chPanel.find('.player-info__name');
 var encoder = $('<div/>');
 
+// Видеофайл (фильм, запись), а не поток: открываем как обычное видео с перемоткой
+function isVodUrl(url) {
+    if (typeof url !== 'string') return false;
+    var path = url.split('#')[0].split('?')[0];
+    return /\.(mp4|m4v|mkv|avi|mov|webm)$/i.test(path);
+}
 function isPluginPlaylist(playlist) {
-    return !(!playlist.length || !playlist[0].tv
-	|| !playlist[0].plugin || playlist[0].plugin !== plugin.component);
+    // tv у элементов теперь бывает false (видеофайлы), поэтому узнаём свой плейлист по plugin
+    return !(!playlist.length || !playlist[0].plugin || playlist[0].plugin !== plugin.component);
 }
 Lampa.PlayerPlaylist.listener.follow('select', function(e) {
     if (e.item.plugin && e.item.plugin === plugin.component && Lampa.Player.runas)
@@ -355,16 +361,20 @@ function keydown(e) {
 	if (!isPluginPlaylist(playlist)) return;
 	var isStopEvent = false;
 	var curCh = cache('curCh') || (Lampa.PlayerPlaylist.position() + 1);
+	// Сейчас играет видеофайл: стрелки влево/вправо оставляем плееру для перемотки,
+	// каналы переключаются только PgUp/PgDn (CH+/CH-) и цифрами
+	var curItem = playlist[Lampa.PlayerPlaylist.position()];
+	var arrowsSwitch = !curItem || curItem.tv !== false;
 	if (code === 428 || code === 34 // Pg-
 	    //4 - Samsung orsay
-	    || ((code === 37 || code === 4) && !$('.player.tv .panel--visible .focus').length) // left
+	    || (arrowsSwitch && (code === 37 || code === 4) && !$('.player.tv .panel--visible .focus').length) // left
 	) {
 	    curCh = curCh === 1 ? playlist.length : curCh - 1; // зацикливаем
 	    cache('curCh', curCh, 1000);
 	    isStopEvent = channelSwitch(curCh, true);
 	} else if (code === 427 || code === 33 // Pg+
 	    // 5 - Samsung orsay right
-	    || ((code === 39 || code === 5) && !$('.player.tv .panel--visible .focus').length) // right
+	    || (arrowsSwitch && (code === 39 || code === 5) && !$('.player.tv .panel--visible .focus').length) // right
 	) {
 	    curCh = curCh === playlist.length ? 1 : curCh + 1; // зацикливаем
 	    cache('curCh', curCh, 1000);
@@ -1015,7 +1025,7 @@ function pluginPage(object) {
 		    title: channel.Title,
 		    url: prepareUrl(channel.Url),
 		    plugin: plugin.component,
-		    tv: true
+		    tv: !isVodUrl(channel.Url)
 		};
 		var playlist = [];
 		var playlistForExtrnalPlayer = [];
@@ -1027,13 +1037,13 @@ function pluginPage(object) {
 		    playlistForExtrnalPlayer[j] = {
 			title: elem.Title,
 			url: videoUrl,
-			tv: true
+			tv: !isVodUrl(elem.Url)
 		    };
 		    playlist.push({
 			title: ++i + '. ' + elem.Title,
 			url: videoUrl,
 			plugin: plugin.component,
-			tv: true
+			tv: !isVodUrl(elem.Url)
 		    });
 		});
 		video['playlist'] = playlistForExtrnalPlayer;
