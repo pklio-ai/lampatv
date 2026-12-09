@@ -14,11 +14,23 @@ var plugin = {
     name: 'Pablo TV'
 };
 
+// Разделы (плейлисты): у каждого свой пункт главного меню, свои настройки и избранное.
+// url - адрес по умолчанию (записывается в настройки один раз), name - название по умолчанию.
+// Слот с пустым url - для своего плейлиста: пункт меню скрыт, пока URL не указан в настройках.
+var PLAYLISTS = [
+    {url: 'https://cdn.jsdelivr.net/gh/pklio-ai/lampatv/kino18-dubl.m3u', name: 'Кино 18+'},
+    {url: 'https://cdn.jsdelivr.net/gh/pklio-ai/lampatv/adult2.m3u8', name: 'Pablo TV 18+ #1'},
+    {url: 'https://cdn.jsdelivr.net/gh/pklio-ai/lampatv/adult18.m3u8', name: 'Pablo TV 18+ #2'},
+    {url: 'https://cdn.jsdelivr.net/gh/pklio-ai/lampatv/adult.m3u', name: 'Pablo TV 18+ #3'},
+    {url: '', name: 'Свой плейлист'}
+];
+// Старый плейлист по умолчанию (gitlab, больше не работает) - только для миграции сохранённого URL
+var LEGACY_PLAYLIST_URL = 'https://gitlab.com/iptv135435/iptvshared/raw/main/IPTV_SHARED.m3u';
+
+// lists[i]: {activity, menuEl, groups, catalog, listCfg} - каталог каналов и параметры
+// заголовка плейлиста хранятся отдельно для каждого раздела, чтобы разделы не смешивались
 var lists = [];
-var curListId = -1;
 var defaultGroup = 'Other';
-var catalog = {};
-var listCfg = {};
 var UID = '';
 
 var chNumber = '';
@@ -485,11 +497,15 @@ Lampa.Template.add(plugin.component + '_style', '<style>#PLUGIN_epg{margin-right
 $('body').append(Lampa.Template.get(plugin.component + '_style', {}, true));
 
 function pluginPage(object) {
-    if (object.id !== curListId) {
-	catalog = {};
-	listCfg = {};
-	curListId = object.id;
-    }
+    // Каталог и параметры плейлиста - свои у каждого раздела (object.id = номер раздела).
+    // Раньше были общими на модуль и сбрасывались при смене раздела; если в истории
+    // оставалась страница другого раздела, она работала с чужим каталогом.
+    var listData = lists[object.id];
+    // Актуальный URL раздела берём из настроек: восстановленная активность (start_page = last)
+    // может нести старый адрес, например мёртвый gitlab-плейлист до миграции
+    if (listData) object.url = listData.activity.url;
+    var catalog = listData ? listData.catalog : {};
+    var listCfg = listData ? listData.listCfg : {};
     // EPG и таймер - свои у каждого экземпляра страницы (раньше были общими на модуль,
     // и destroy() старой страницы останавливал таймер новой)
     var EPG = {};
@@ -639,8 +655,10 @@ function pluginPage(object) {
 	    var parseList = function () {
 		// Снимаем UTF-8 BOM и ведущие пробелы/пустые строки перед #EXTM3U
 		if (typeof data == 'string') data = data.replace(/^\uFEFF/, '').replace(/^\s+/, '');
+		// Плейлист: начинается с #EXTM3U или (без заголовка) содержит строки #EXTINF
+		var hasHeader = typeof data == 'string' && data.substr(0, 7).toUpperCase() === "#EXTM3U";
 		if (typeof data != 'string'
-		    || data.substr(0, 7).toUpperCase() !== "#EXTM3U"
+		    || (!hasHeader && !/^#EXTINF:/im.test(data))
 		) {
 		    emptyResult(langGet('playlist_error_title'), langGet('playlist_error_format'));
 		    return;
@@ -651,13 +669,17 @@ function pluginPage(object) {
 			channels: []
 		    }
 		};
+		listCfg = {};
+		listData.catalog = catalog;
+		listData.listCfg = listCfg;
 		lists[object.id].groups = [{
 		    title: langGet('favorites'),
 		    key: ''
 		}];
 		var l = data.split(/\r?\n/);
-		var cnt = 0, i = 1, chNum = 0, m, mm, defGroup = defaultGroup;
-		if (!!(m = l[0].match(/([^\s=]+)=((["'])(.*?)\3|\S+)/g))) {
+		// Без заголовка #EXTM3U первая строка - уже канал: разбираем с неё
+		var cnt = 0, i = hasHeader ? 1 : 0, chNum = 0, m, mm, defGroup = defaultGroup;
+		if (hasHeader && !!(m = l[0].match(/([^\s=]+)=((["'])(.*?)\3|\S+)/g))) {
 		    // listCfg
 		    for (var jj = 0; jj < m.length; jj++) {
 			if (!!(mm = m[jj].match(/([^\s=]+)=((["'])(.*?)\3|\S+)/))) {
@@ -1419,6 +1441,8 @@ function langGet(name) {
     return Lampa.Lang.translate(plugin.component + '_' + name);
 }
 
+// Бывший плейлист по умолчанию. В дефолтах больше не используется, нужен только
+// для миграции: этот URL в настройках заменяется плейлистом раздела (см. configurePlaylist)
 langAdd('default_playlist',
     {
         ru: 'https://gitlab.com/iptv135435/iptvshared/raw/main/IPTV_SHARED.m3u',
@@ -1473,11 +1497,11 @@ langAdd('playlist_error_title', {
     zh: '无法打开播放列表'
 });
 langAdd('playlist_error_format', {
-    ru: 'Файл по ссылке не похож на плейлист M3U (нет заголовка #EXTM3U). Проверьте URL в настройках Pablo TV.',
-    uk: 'Файл за посиланням не схожий на плейлист M3U (немає заголовка #EXTM3U). Перевірте URL у налаштуваннях Pablo TV.',
-    be: 'Файл па спасылцы не падобны на плэйліст M3U (няма загалоўка #EXTM3U). Праверце URL у наладах Pablo TV.',
-    en: 'The file is not an M3U playlist (no #EXTM3U header). Check the URL in Pablo TV settings.',
-    zh: '该文件不是 M3U 播放列表（缺少 #EXTM3U 标头）。请检查 Pablo TV 设置中的网址。'
+    ru: 'Файл по ссылке не похож на плейлист M3U (нет строк #EXTM3U / #EXTINF). Проверьте URL в настройках Pablo TV.',
+    uk: 'Файл за посиланням не схожий на плейлист M3U (немає рядків #EXTM3U / #EXTINF). Перевірте URL у налаштуваннях Pablo TV.',
+    be: 'Файл па спасылцы не падобны на плэйліст M3U (няма радкоў #EXTM3U / #EXTINF). Праверце URL у наладах Pablo TV.',
+    en: 'The file is not an M3U playlist (no #EXTM3U / #EXTINF lines). Check the URL in Pablo TV settings.',
+    zh: '该文件不是 M3U 播放列表（缺少 #EXTM3U / #EXTINF 行）。请检查 Pablo TV 设置中的网址。'
 });
 langAdd('playlist_error_load', {
     ru: 'Плейлист не загрузился. Проверьте URL в настройках Pablo TV или включите «CORS-прокси epg.rootu.top».',
@@ -1538,11 +1562,11 @@ langAdd('settings_list_url',
 );
 langAdd('settings_list_url_desc0',
     {
-	ru: 'По умолчанию используется общий плейлист <i>gitlab.com/iptv135435/iptvshared</i>. Вы можете заменить его на свой. Оставьте поле пустым, чтобы отключить плейлист.',
-	uk: 'За замовчуванням використовується спільний плейлист <i>gitlab.com/iptv135435/iptvshared</i>. Ви можете замінити його на свій. Залиште поле порожнім, щоб вимкнути плейлист.',
-	be: 'Па змаўчанні выкарыстоўваецца агульны плэйліст <i>gitlab.com/iptv135435/iptvshared</i>. Вы можаце замяніць яго на свой. Пакіньце поле пустым, каб адключыць плэйліст.',
-	en: 'The default is the shared playlist <i>gitlab.com/iptv135435/iptvshared</i>. You can replace it with your own. Leave the field empty to disable the playlist.',
-	zh: '默认使用公共播放列表 <i>gitlab.com/iptv135435/iptvshared</i>。您可以将其替换为您自己的。将此字段留空即可禁用播放列表。'
+	ru: 'По умолчанию - плейлист раздела из репозитория плагина. Вы можете заменить его на свой. Оставьте поле пустым, чтобы скрыть раздел.',
+	uk: 'За замовчуванням - плейлист розділу з репозиторію плагіна. Ви можете замінити його на свій. Залиште поле порожнім, щоб приховати розділ.',
+	be: 'Па змаўчанні - плэйліст раздзела з рэпазіторыя плагіна. Вы можаце замяніць яго на свой. Пакіньце поле пустым, каб схаваць раздзел.',
+	en: 'The default is the section playlist from the plugin repository. You can replace it with your own. Leave the field empty to hide the section.',
+	zh: '默认使用插件仓库中的本分区播放列表。您可以将其替换为您自己的。将此字段留空即可隐藏该分区。'
     }
 );
 langAdd('settings_list_url_desc1',
@@ -1738,24 +1762,33 @@ function addSettings(type, param) {
 }
 
 function configurePlaylist(i) {
-    // Поддерживается один плейлист (i = 0)
-    addSettings('title', {title: langGet('settings_playlist_num_group') + (i+1)});
-    var defName = 'Pablo TV';
+    var preset = PLAYLISTS[i] || {url: '', name: plugin.name};
+    var defName = preset.name;
+    addSettings('title', {title: langGet('settings_playlist_num_group') + (i+1) + ': ' + defName});
     var activity = {
         id: i,
         url: '',
-        title: 'Pablo TV',
+        title: defName,
         groups: [],
         currentGroup: getStorage('last_catalog' + i, langGet('default_playlist_cat')),
         component: plugin.component,
         page: 1
     };
     if (activity.currentGroup === '!!') activity.currentGroup = '';
+    var list = {activity: activity, menuEl: null, groups: [], catalog: {}, listCfg: {}};
+    var menuToggle = function () {
+        if (list.menuEl) list.menuEl.toggleClass('hide', !activity.url);
+    };
+
+    // Название: старые сохранённые названия раздела 0 (MaxTV, Pablo TV) меняем на новое
+    var nameKey = 'list_name_' + i;
+    var savedName = getStorage(nameKey, '');
+    if (savedName === 'MaxTV' || (i === 0 && savedName === 'Pablo TV')) setStorage(nameKey, defName, true);
     addSettings('input', {
         title: langGet('settings_list_name'),
-        name: 'list_name_' + i,
-        default: 'Pablo TV',
-        placeholder: 'Pablo TV',
+        name: nameKey,
+        default: defName,
+        placeholder: defName,
         description: langGet('settings_list_name_desc'),
         onChange: function (newVal) {
             var title = !newVal ? defName : newVal;
@@ -1763,13 +1796,20 @@ function configurePlaylist(i) {
             activity.title = title;
         }
     });
-    // URL плейлиста. Раньше у поля был default = плейлист по умолчанию, из-за чего очищенное
-    // поле после перезапуска снова подставляло gitlab-плейлист. Теперь default пустой,
-    // а плейлист по умолчанию один раз записывается в Storage, если пользователь ещё ничего
-    // не сохранял. Пустое значение = плейлист отключён. Сохранённые URL пользователей не меняются.
+
+    // URL плейлиста. default у поля пустой, а адрес раздела по умолчанию один раз
+    // записывается в Storage (флаг list_url_<i>_init), если пользователь ещё ничего не сохранял.
+    // Пустое значение = раздел отключён (пункт меню скрыт) и после перезапуска остаётся пустым.
+    // Сохранённые URL пользователей не меняются, кроме старого (мёртвого) gitlab-плейлиста.
     var urlKey = 'list_url_' + i;
+    var savedUrl = getStorage(urlKey, '');
+    if (preset.url && typeof savedUrl === 'string'
+        && (savedUrl.trim() === LEGACY_PLAYLIST_URL || savedUrl.trim() === langGet('default_playlist'))
+    ) {
+        setStorage(urlKey, preset.url, true);
+    }
     if (!getStorage(urlKey + '_init', false)) {
-        if (!getStorage(urlKey, '')) setStorage(urlKey, langGet('default_playlist'), true);
+        if (!getStorage(urlKey, '') && preset.url) setStorage(urlKey, preset.url, true);
         setStorage(urlKey + '_init', true, true);
     }
     addSettings('input', {
@@ -1777,14 +1817,14 @@ function configurePlaylist(i) {
         name: urlKey,
         default: '',
         placeholder: langGet('settings_list_url_placeholder'),
-        description: langGet('settings_list_url_desc0'),
+        description: langGet(preset.url ? 'settings_list_url_desc0' : 'settings_list_url_desc1'),
         onChange: function (url) {
             url = typeof url === 'string' ? url.trim() : '';
             if (url === activity.url) return;
-            if (activity.id === curListId) {
-                catalog = {};
-                curListId = -1;
-            }
+            // Плейлист сменился: каталог этого раздела загрузится заново
+            list.catalog = {};
+            list.listCfg = {};
+            // groups не обнуляем: открытая страница раздела ими пользуется, parseList переприсвоит их при загрузке
             if (/^https?:\/\/./i.test(url)) {
                 activity.url = url;
             } else {
@@ -1793,17 +1833,16 @@ function configurePlaylist(i) {
                     Lampa.Noty.show(langGet(url ? 'url_invalid' : 'no_playlist_title'));
                 }
             }
+            menuToggle();
         }
     });
 
-    // Плагин переименован из MaxTV: старое сохранённое имя меняем на новое
-    if (getStorage('list_name_' + i, '') === 'MaxTV') setStorage('list_name_' + i, defName, true);
-    var name = getSettings('list_name_' + i);
+    var name = getSettings(nameKey);
     var url = getSettings(urlKey);
     url = typeof url === 'string' ? url.trim() : '';
     var title = (name || defName);
     activity.title = title;
-    var menuEl = $('<li class="menu__item selector js-' + plugin.component + '-menu' + i + '">'
+    list.menuEl = $('<li class="menu__item selector js-' + plugin.component + '-menu' + i + '">'
                     + '<div class="menu__ico">' + plugin.icon + '</div>'
                     + '<div class="menu__text js-' + plugin.component + '-menu' + i + '-title">'
                         + encoder.text(title).html()
@@ -1816,11 +1855,12 @@ function configurePlaylist(i) {
                 Lampa.Activity.push(Lampa.Arrays.clone(activity));
             }
         });
-    // Пункт меню показываем всегда: если плейлист не задан, страница объяснит, как его указать
     if (/^https?:\/\/./i.test(url)) {
         activity.url = url;
     }
-    lists.push({activity: activity, menuEl: menuEl, groups: []});
+    // Пункт меню раздела без плейлиста (пустой или неверный URL) скрыт
+    menuToggle();
+    lists.push(list);
 }
 
 Lampa.Component.add(plugin.component, pluginPage);
@@ -1859,7 +1899,7 @@ addSettings(
 	default: true
     }
 );
-configurePlaylist(0);
+for (var pi = 0; pi < PLAYLISTS.length; pi++) configurePlaylist(pi);
 UID = getStorage('uid', '');
 if (!UID) {
     UID = Lampa.Utils.uid(10).toUpperCase().replace(/(.{4})/g, '$1-');
