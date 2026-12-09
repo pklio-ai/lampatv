@@ -10,8 +10,8 @@ if (window.plugin_max_iptv_ready) return;
 window.plugin_max_iptv_ready = true;
 var plugin = {
     component: 'max_iptv',
-    icon: "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"244\" height=\"260\" viewBox=\"0 0 244 260\" fill=\"currentColor\"><g transform=\"translate(0.000000,260.000000) scale(0.100000,-0.100000)\" fill=\"currentColor\" stroke=\"none\"><path d=\"M432 2570 c-162 -17 -301 -130 -347 -281 -39 -132 -39 -942 0 -1079 21 -72 72 -146 132 -191 93 -70 150 -89 302 -98 l103 -6 -82 -100 c-93 -114 -102 -128 -94 -149 8 -21 38 -28 104 -24 l54 3 111 132 110 132 401 0 400 1 75 -87 c40 -49 94 -109 118 -135 l44 -48 66 0 c67 0 91 10 91 38 0 7 -38 62 -85 122 -47 60 -85 111 -85 114 0 3 35 6 78 6 150 0 268 45 357 134 62 62 93 124 106 208 15 104 22 668 11 846 -10 151 -13 169 -42 230 -61 131 -187 216 -346 232 -105 11 -1476 11 -1582 0z m1370 -141 c230 -12 255 -16 322 -60 62 -41 94 -91 107 -165 27 -163 19 -829 -12 -946 -15 -59 -67 -120 -130 -151 -55 -28 -61 -28 -305 -37 -574 -21 -1321 -5 -1400 29 -49 22 -111 84 -131 130 -22 51 -33 227 -33 526 0 296 12 481 35 525 24 46 100 106 157 123 105 32 970 48 1390 26z\"/><path d=\"M569 2231 l-24 -19 -3 -476 c-3 -525 -3 -519 59 -551 78 -41 1179 -42 1256 -2 66 35 63 13 63 540 l0 478 -25 24 c-23 24 -30 25 -142 25 -99 0 -123 -3 -148 -19 -16 -10 -100 -93 -185 -184 -85 -91 -166 -169 -179 -173 -22 -6 -44 13 -210 185 l-186 191 -126 0 c-110 0 -130 -3 -150 -19z m323 -308 c62 -65 153 -159 202 -210 99 -103 126 -116 180 -86 18 10 118 107 222 216 194 202 220 221 244 178 14 -27 14 -615 0 -642 -10 -18 -27 -19 -505 -19 -435 0 -495 2 -509 16 -14 13 -16 56 -16 320 0 191 4 313 10 325 23 41 54 23 172 -98z m185 -679 c12 -19 11 -24 -6 -45 -16 -21 -22 -22 -45 -11 -17 8 -26 19 -26 35 0 48 50 62 77 21z m181 14 c39 -39 -17 -100 -58 -63 -24 22 -25 33 -3 57 19 21 44 23 61 6z m200 0 c39 -39 -17 -100 -58 -63 -25 22 -26 51 -2 64 23 14 45 14 60 -1z\"/><path d=\"M198 250 l-3 -230 50 0 50 0 -2 157 c-1 87 1 152 4 145 3 -8 29 -77 58 -155 l53 -142 43 0 44 0 63 160 63 160 -6 -162 -6 -163 50 0 51 0 0 230 0 231 -67 -3 -67 -3 -34 -90 c-19 -49 -45 -120 -60 -158 -14 -37 -28 -64 -31 -61 -3 3 -31 74 -61 157 l-55 152 -67 3 -67 3 -3 -231z\"/><path d=\"M1470 440 l0 -40 80 0 81 0 -3 -190 -3 -190 48 0 47 0 0 190 0 190 75 0 75 0 0 40 0 40 -200 0 -200 0 0 -40z\"/><path d=\"M1892 468 c3 -7 40 -111 83 -231 l78 -217 57 0 57 0 43 118 c105 294 120 335 120 338 0 2 -22 4 -49 4 l-50 0 -19 -52 c-11 -29 -37 -108 -58 -175 -22 -68 -41 -123 -44 -123 -3 0 -32 79 -63 175 l-58 175 -51 0 c-36 0 -49 -4 -46 -12z\"/><path d=\"M850 344 c-32 -14 -69 -49 -70 -66 0 -4 17 -12 37 -17 30 -9 40 -8 55 6 28 25 87 22 109 -6 34 -41 26 -48 -65 -53 -92 -5 -130 -21 -147 -65 -12 -32 3 -83 32 -108 30 -28 115 -31 162 -7 29 16 37 17 37 6 0 -10 13 -14 45 -14 l45 0 0 115 c0 144 -12 178 -72 205 -51 23 -120 25 -168 4z m143 -191 c11 -19 -16 -55 -50 -69 -43 -18 -83 -6 -83 25 0 27 19 39 70 44 25 2 48 4 52 5 4 1 9 -1 11 -5z\"/><path d=\"M1156 313 c15 -21 43 -58 61 -82 l33 -44 -27 -36 c-15 -20 -42 -56 -60 -80 -18 -24 -33 -47 -33 -50 0 -3 24 -5 53 -3 50 3 55 6 82 48 17 24 33 44 36 44 3 0 20 -20 38 -44 31 -42 37 -44 87 -48 30 -1 54 -1 54 1 0 2 -24 36 -53 75 -29 39 -56 76 -60 82 -3 6 21 46 53 90 l59 79 -50 3 c-43 3 -53 0 -68 -20 -10 -13 -27 -34 -38 -47 l-20 -24 -33 47 c-33 45 -34 46 -88 46 l-54 0 28 -37z\"/></g></svg>",
-    name: 'MaxTV'
+    icon: "<svg xmlns=\"http://www.w3.org/2000/svg\" width=\"48\" height=\"48\" viewBox=\"0 0 48 48\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"3.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M16 4.5l8 7 8-7\"/><rect x=\"4\" y=\"11.5\" width=\"40\" height=\"28\" rx=\"7\"/><path d=\"M17 45h14\"/><path d=\"M19.5 17.5v16\"/><path d=\"M19.5 17.5l10 5.25-10 5.25z\" fill=\"currentColor\"/></svg>",
+    name: 'Pablo TV'
 };
 
 var lists = [];
@@ -531,7 +531,8 @@ function pluginPage(object) {
 	    if (descr) params.descr = descr;
 	    var empty = new Lampa.Empty(params);
 	    html.append(empty.render());
-	    _this.start = empty.start;
+	    // Empty в Lampa - класс (extends Emit): start нужно вызывать в контексте empty, иначе this.emit is not a function
+	    _this.start = empty.start.bind(empty);
 	    _this.activity.loader(false);
 	    _this.activity.toggle();
 	};
@@ -1451,11 +1452,11 @@ langAdd('no_playlist_title', {
     zh: '未设置播放列表'
 });
 langAdd('no_playlist_descr', {
-    ru: 'Укажите ссылку на свой плейлист (.m3u / .m3u8): Настройки → MaxTV → URL-адрес',
-    uk: 'Вкажіть посилання на свій плейлист (.m3u / .m3u8): Налаштування → MaxTV → URL-адреса',
-    be: 'Пазначце спасылку на свой плэйліст (.m3u / .m3u8): Налады → MaxTV → URL-адрас',
-    en: 'Set a link to your playlist (.m3u / .m3u8): Settings → MaxTV → URL',
-    zh: '请设置您的播放列表链接（.m3u / .m3u8）：设置 → MaxTV → 网址'
+    ru: 'Укажите ссылку на свой плейлист (.m3u / .m3u8): Настройки → Pablo TV → URL-адрес',
+    uk: 'Вкажіть посилання на свій плейлист (.m3u / .m3u8): Налаштування → Pablo TV → URL-адреса',
+    be: 'Пазначце спасылку на свой плэйліст (.m3u / .m3u8): Налады → Pablo TV → URL-адрас',
+    en: 'Set a link to your playlist (.m3u / .m3u8): Settings → Pablo TV → URL',
+    zh: '请设置您的播放列表链接（.m3u / .m3u8）：设置 → Pablo TV → 网址'
 });
 langAdd('url_invalid', {
     ru: 'Ссылка на плейлист должна начинаться с http:// или https://',
@@ -1472,18 +1473,18 @@ langAdd('playlist_error_title', {
     zh: '无法打开播放列表'
 });
 langAdd('playlist_error_format', {
-    ru: 'Файл по ссылке не похож на плейлист M3U (нет заголовка #EXTM3U). Проверьте URL в настройках MaxTV.',
-    uk: 'Файл за посиланням не схожий на плейлист M3U (немає заголовка #EXTM3U). Перевірте URL у налаштуваннях MaxTV.',
-    be: 'Файл па спасылцы не падобны на плэйліст M3U (няма загалоўка #EXTM3U). Праверце URL у наладах MaxTV.',
-    en: 'The file is not an M3U playlist (no #EXTM3U header). Check the URL in MaxTV settings.',
-    zh: '该文件不是 M3U 播放列表（缺少 #EXTM3U 标头）。请检查 MaxTV 设置中的网址。'
+    ru: 'Файл по ссылке не похож на плейлист M3U (нет заголовка #EXTM3U). Проверьте URL в настройках Pablo TV.',
+    uk: 'Файл за посиланням не схожий на плейлист M3U (немає заголовка #EXTM3U). Перевірте URL у налаштуваннях Pablo TV.',
+    be: 'Файл па спасылцы не падобны на плэйліст M3U (няма загалоўка #EXTM3U). Праверце URL у наладах Pablo TV.',
+    en: 'The file is not an M3U playlist (no #EXTM3U header). Check the URL in Pablo TV settings.',
+    zh: '该文件不是 M3U 播放列表（缺少 #EXTM3U 标头）。请检查 Pablo TV 设置中的网址。'
 });
 langAdd('playlist_error_load', {
-    ru: 'Плейлист не загрузился. Проверьте URL в настройках MaxTV или включите «CORS-прокси epg.rootu.top».',
-    uk: 'Плейлист не завантажився. Перевірте URL у налаштуваннях MaxTV або увімкніть «CORS-проксі epg.rootu.top».',
-    be: 'Плэйліст не загрузіўся. Праверце URL у наладах MaxTV або ўключыце «CORS-проксі epg.rootu.top».',
-    en: 'The playlist failed to load. Check the URL in MaxTV settings or enable "CORS proxy epg.rootu.top".',
-    zh: '播放列表加载失败。请检查 MaxTV 设置中的网址，或启用“CORS 代理 epg.rootu.top”。'
+    ru: 'Плейлист не загрузился. Проверьте URL в настройках Pablo TV или включите «CORS-прокси epg.rootu.top».',
+    uk: 'Плейлист не завантажився. Перевірте URL у налаштуваннях Pablo TV або увімкніть «CORS-проксі epg.rootu.top».',
+    be: 'Плэйліст не загрузіўся. Праверце URL у наладах Pablo TV або ўключыце «CORS-проксі epg.rootu.top».',
+    en: 'The playlist failed to load. Check the URL in Pablo TV settings or enable "CORS proxy epg.rootu.top".',
+    zh: '播放列表加载失败。请检查 Pablo TV 设置中的网址，或启用“CORS 代理 epg.rootu.top”。'
 });
 langAdd('cors_proxy', {
     ru: 'Использовать CORS-прокси epg.rootu.top',
@@ -1739,11 +1740,11 @@ function addSettings(type, param) {
 function configurePlaylist(i) {
     // Поддерживается один плейлист (i = 0)
     addSettings('title', {title: langGet('settings_playlist_num_group') + (i+1)});
-    var defName = 'MaxTV';
+    var defName = 'Pablo TV';
     var activity = {
         id: i,
         url: '',
-        title: 'MaxTV',
+        title: 'Pablo TV',
         groups: [],
         currentGroup: getStorage('last_catalog' + i, langGet('default_playlist_cat')),
         component: plugin.component,
@@ -1753,8 +1754,8 @@ function configurePlaylist(i) {
     addSettings('input', {
         title: langGet('settings_list_name'),
         name: 'list_name_' + i,
-        default: 'MaxTV',
-        placeholder: 'MaxTV',
+        default: 'Pablo TV',
+        placeholder: 'Pablo TV',
         description: langGet('settings_list_name_desc'),
         onChange: function (newVal) {
             var title = !newVal ? defName : newVal;
@@ -1795,6 +1796,8 @@ function configurePlaylist(i) {
         }
     });
 
+    // Плагин переименован из MaxTV: старое сохранённое имя меняем на новое
+    if (getStorage('list_name_' + i, '') === 'MaxTV') setStorage('list_name_' + i, defName, true);
     var name = getSettings('list_name_' + i);
     var url = getSettings(urlKey);
     url = typeof url === 'string' ? url.trim() : '';
