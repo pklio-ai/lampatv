@@ -22,8 +22,12 @@ var PLAYLISTS = [
     {url: 'https://cdn.jsdelivr.net/gh/pklio-ai/lampatv/adult2.m3u8', name: 'Pablo TV 18+ #1'},
     {url: 'https://cdn.jsdelivr.net/gh/pklio-ai/lampatv/adult18.m3u8', name: 'Pablo TV 18+ #2'},
     {url: 'https://cdn.jsdelivr.net/gh/pklio-ai/lampatv/adult.m3u', name: 'Pablo TV 18+ #3'},
-    {url: '', name: 'Свой плейлист'}
+    {url: '', name: 'Свой плейлист'},
+    // Новые разделы добавляются только в конец: номер слота - это ключ настроек и избранного
+    {url: 'https://cdn.jsdelivr.net/gh/pklio-ai/lampatv/tv-russia.m3u', name: 'ТВ каналы'}
 ];
+// Порядок пунктов в главном меню (номера слотов из PLAYLISTS)
+var MENU_ORDER = [5, 0, 1, 2, 3, 4];
 // Старый плейлист по умолчанию (gitlab, больше не работает) - только для миграции сохранённого URL
 var LEGACY_PLAYLIST_URL = 'https://gitlab.com/iptv135435/iptvshared/raw/main/IPTV_SHARED.m3u';
 
@@ -1913,7 +1917,15 @@ addSettings('static', {title: UID, description: langGet('unique_id')});
 //~ Готовим настройки
 function pluginStart() {
     var menu = $('.menu .menu__list').eq(0);
-    for (var i=0; i < lists.length; i++) menu.append(lists[i].menuEl);
+    var added = {}, i;
+    for (i = 0; i < MENU_ORDER.length; i++) {
+        if (lists[MENU_ORDER[i]] && !added[MENU_ORDER[i]]) {
+            menu.append(lists[MENU_ORDER[i]].menuEl);
+            added[MENU_ORDER[i]] = true;
+        }
+    }
+    // Слоты, не перечисленные в MENU_ORDER, - в конец
+    for (i = 0; i < lists.length; i++) if (!added[i]) menu.append(lists[i].menuEl);
 }
  
 if (!!window.appready) pluginStart();
